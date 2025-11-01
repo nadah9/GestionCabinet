@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Ajouter Consultation</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f4f6f9;
+      padding-bottom: 50px;
+      margin-left: 0;
+      transition: margin-left 0.3s ease;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .form-container {
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      border-radius: 20px;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-primary {
+      background-color: #28a745;
+      border-color: #28a745;
+    }
+
+    .btn-primary:hover {
+      background-color: #218838;
+      border-color: #1e7e34;
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -250px;
+      width: 250px;
+      background-color: #283c55;
+      color: white;
+      padding: 2rem 1rem;
+      transition: left 0.3s ease;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border-right: 2px solid #1e2a3a;
+      z-index: 100;
+    }
+
+    .sidebar.open {
+      left: 0;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .sidebar ul li {
+      margin: 20px 0;
+    }
+
+    .sidebar ul li a {
+      color: white;
+      text-decoration: none;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      border-radius: 8px;
+      transition: background-color 0.3s ease;
+    }
+
+    .sidebar ul li a:hover {
+      background-color: #1e2a3a;
+      color: #28a745;
+    }
+
+    .sidebar ul li a i {
+      margin-right: 12px;
+      font-size: 1.2rem;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 30px;
+      height: 25px;
+      cursor: pointer;
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 200;
+    }
+
+    .hamburger div {
+      width: 100%;
+      height: 4px;
+      background-color: white;
+      border-radius: 2px;
+    }
+
+    .content.shift {
+      margin-left: 250px;
+    }
+
+    header {
+      height: 60px;
+      background-color: #1e2a3a;
+      color: white;
+      padding: 0 1.5rem 0 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.1rem;
+      border-bottom: 2px solid #2f3c4e;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+    }
+
+    .form-control {
+      border-radius: 8px;
+      padding: 10px 15px;
+      border: 1px solid #ced4da;
+    }
+
+    .form-control:focus {
+      border-color: #28a745;
+      box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hamburger -->
+<div class="hamburger" onclick="toggleSidebar()">
+  <div></div>
+  <div></div>
+  <div></div>
+</div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <ul>
+    <li><a href="/H"><i class="fas fa-home"></i> Accueil</a></li>
+    <li><a href="/patients"><i class="fas fa-users"></i> Patients</a></li>
+    <li><a href="/consultations"><i class="fas fa-stethoscope"></i> Consultations</a></li>
+    <li><a href="#"><i class="fas fa-cogs"></i> Paramètres</a></li>
+    <li><a href="/salle-d-attente"><i class="fas fa-procedures"></i> Salle d'Attente</a></li>
+    <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+  </ul>
+</div>
+
+<!-- Header -->
+<header>
+  <div><strong>Cabinet HamziaDakhani</strong></div>
+  <div>
+    <span>Dr Nada & Ahlam</span> |
+    <span>Tél: +212 123 456 789</span> |
+    <span id="timeDate"></span>
+  </div>
+</header>
+
+<!-- Main Content -->
+<div class="content" id="content">
+  <div class="container mt-5">
+    <h2 class="mb-4 text-center">Nouvelle Consultation</h2>
+
+    <div class="form-container">
+      <form th:action="@{/consultations/enregistrer}" th:object="${consultation}" method="post">
+        <!-- Sélection du patient -->
+        <div class="mb-3">
+          <label for="patient" class="form-label">Patient</label>
+          <select class="form-control" id="patient" th:field="*{patient.id}" required>
+            <option value="">-- Sélectionner un patient --</option>
+            <option th:each="pat : ${patients}" th:value="${pat.id}" th:text="${pat.nom + ' ' + pat.prenom}"></option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="date" class="form-label">Date et Heure</label>
+          <input type="datetime-local" class="form-control" id="date" th:field="*{date}" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="motif" class="form-label">Motif</label>
+          <input type="text" class="form-control" id="motif" th:field="*{motif}" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="montant" class="form-label">Montant (DH)</label>
+          <input type="number" step="0.01" class="form-control" id="montant" th:field="*{montant}" value="0" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="versement" class="form-label">Versement (DH)</label>
+          <input type="number" step="0.01" class="form-control" id="versement" th:field="*{versement}" value="0" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Reste à payer (DH)</label>
+          <input type="text" class="form-control" id="reste" readonly>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save me-2"></i>Enregistrer
+          </button>
+          <a href="/consultations" class="btn btn-secondary">
+            <i class="fas fa-times me-2"></i>Annuler
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const sidebar = document.getElementById("sidebar");
+  const content = document.getElementById("content");
+
+  function toggleSidebar() {
+    sidebar.classList.toggle("open");
+    content.classList.toggle("shift");
+  }
+
+  function updateTimeDate() {
+    const now = new Date();
+    const time = now.toLocaleTimeString();
+    const date = now.toLocaleDateString();
+    document.getElementById("timeDate").textContent = `${time} - ${date}`;
+  }
+
+  setInterval(updateTimeDate, 1000);
+  updateTimeDate();
+
+  // Calcul automatique du reste
+  document.addEventListener('DOMContentLoaded', function() {
+    const montantInput = document.getElementById('montant');
+    const versementInput = document.getElementById('versement');
+    const resteInput = document.getElementById('reste');
+
+    function calculateRest() {
+      const montant = parseFloat(montantInput.value) || 0;
+      const versement = parseFloat(versementInput.value) || 0;
+      return (montant - versement).toFixed(2);
+    }
+
+    function updateRest() {
+      resteInput.value = calculateRest();
+    }
+
+    montantInput.addEventListener('input', updateRest);
+    versementInput.addEventListener('input', updateRest);
+
+    // Calcul initial
+    updateRest();
+  });
+</script>
+
+</body>
+</html>
